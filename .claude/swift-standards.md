@@ -3,19 +3,19 @@
 Overrides and project facts for the `swift-code-reviewer` agent. Where this file and
 `~/.claude/swift-standards.md` disagree, this file wins.
 
-Last verified: 2026-10-16
+Last verified: 2026-12-24
 
 ## Platform baseline
 
 | Setting | Value |
 |---|---|
 | Build system | Xcode project (`wthrr.xcodeproj`), no SwiftPM manifest |
-| Toolchain seen | Apple Swift 6.4 (Xcode-beta, `DEVELOPER_DIR=/Applications/Xcode-beta.app/Contents/Developer`) |
+| Toolchain seen | Apple Swift 6.4.2 (`/Applications/Xcode.app`; Xcode-beta no longer installed) |
 | `SWIFT_VERSION` | 6.0 (Swift 6 language mode) |
 | `SWIFT_DEFAULT_ACTOR_ISOLATION` | MainActor |
 | `SWIFT_APPROACHABLE_CONCURRENCY` | YES |
 | `MACOSX_DEPLOYMENT_TARGET` | 26.4 |
-| `MARKETING_VERSION` | 1.1 |
+| `MARKETING_VERSION` | 1.2 |
 | Targets | `wthrr` (app), `wthrrTests` (swift-testing) |
 
 ## Header target labels
@@ -63,3 +63,4 @@ import SwiftUI
 ## Changes
 
 - 2026-10-16 — Created from the observed codebase during the Retro 8-bit review.
+- 2026-12-24 — Baseline refresh: toolchain now release Xcode (Swift 6.4.2), MARKETING_VERSION 1.2.

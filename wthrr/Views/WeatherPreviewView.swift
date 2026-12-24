@@ -59,7 +59,7 @@ struct WeatherPreviewView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .foregroundColor(isActive ? .white : .white.opacity(0.45))
+                    .foregroundStyle(isActive ? .white : .white.opacity(0.45))
                     .help(opt.label)
                 }
 
@@ -67,7 +67,7 @@ struct WeatherPreviewView: View {
 
                 Text("Tip: ⌘⇧4 then click this window")
                     .font(.caption2)
-                    .foregroundColor(.white.opacity(0.35))
+                    .foregroundStyle(.white.opacity(0.35))
                     .padding(.trailing, 10)
 
                 Button("Close", action: onClose)

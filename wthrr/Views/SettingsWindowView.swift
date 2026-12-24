@@ -12,11 +12,11 @@ import AppKit
 // MARK: - Settings window root
 
 /// Settings window with a persistent icon toolbar (System Preferences style).
-/// Four tabs — Appearance, Environment, Presets, Behavior — each designed
-/// to fit their content without scrolling.
+/// Four tabs — Appearance, Environment, Presets, Behavior. The window keeps one
+/// consistent size across tabs; any tab whose content is taller than the window
+/// scrolls inside it (the window is also user-resizable in height).
 struct SettingsWindowView: View {
     @State private var selectedTab: SettingsTab = .appearance
-    @State private var settingsWindow: NSWindow?
 
     enum SettingsTab: String, CaseIterable {
         case appearance  = "Appearance"
@@ -30,16 +30,6 @@ struct SettingsWindowView: View {
             case .environment: return "wind"
             case .presets:     return "star.fill"
             case .behavior:    return "gearshape"
-            }
-        }
-
-        /// Target window height for each tab (toolbar + weather picker + content + footer).
-        var preferredWindowHeight: CGFloat {
-            switch self {
-            case .appearance:  return 540
-            case .environment: return 640
-            case .presets:     return 640
-            case .behavior:    return 560
             }
         }
     }
@@ -70,6 +60,8 @@ struct SettingsWindowView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(tab.rawValue)
+                    .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 16)
@@ -88,78 +80,24 @@ struct SettingsWindowView: View {
             // ── Content area ─────────────────────────────────
             Group {
                 switch selectedTab {
-                case .appearance:
-                    // Appearance grew a Style section; scroll rather than clip
-                    // in the fixed-size window.
-                    ScrollView(.vertical, showsIndicators: false) { AppearanceTab() }
-                case .environment: EnvironmentTab()
+                case .appearance:  ScrollView { AppearanceTab() }
+                case .environment: ScrollView { EnvironmentTab() }
                 case .presets:     PresetsTab()
-                case .behavior:    BehaviorTab()
+                case .behavior:    ScrollView { BehaviorTab() }
                 }
             }
+            .scrollBounceBehavior(.basedOnSize)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-
-            Divider()
-
-            // ── Persistent footer — visible on every tab ──────
-            VStack(spacing: 6) {
-                // App info row: version + GitHub link
-                AboutView()
-
-                // Action buttons row
-                HStack(spacing: 8) {
-                    Button {
-                        AppDelegate.shared?.showSplashScreen(manual: true)
-                    } label: {
-                        Label("About", systemImage: "info.circle").font(.caption)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-
-                    Button {
-                        AppDelegate.shared?.showOnboarding()
-                    } label: {
-                        Label("Onboarding", systemImage: "hand.wave").font(.caption)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-
-                    Button {
-                        AppDelegate.shared?.showWhatsNew()
-                    } label: {
-                        Label("What's New", systemImage: "sparkles").font(.caption)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
         }
         .frame(width: 520)
+        .frame(minHeight: 420)
         .background(.regularMaterial)
-        .background(WindowAccessor(window: $settingsWindow))
-        .onAppear {
-            resizeWindow(to: selectedTab.preferredWindowHeight, animate: false)
-        }
-        .onChange(of: selectedTab) { _, tab in
-            resizeWindow(to: tab.preferredWindowHeight, animate: true)
-        }
-    }
-
-    private func resizeWindow(to height: CGFloat, animate: Bool) {
-        guard let win = settingsWindow else { return }
-        var frame = win.frame
-        let dy = height - frame.height
-        frame.origin.y -= dy          // keep top-left anchor fixed
-        frame.size.height = height
-        win.setFrame(frame, display: true, animate: animate)
     }
 }
 
 // MARK: - Weather type picker (persistent, shown on every tab)
 
-/// Six icon+label buttons — one per weather type — that let the user switch
+/// Seven icon+label buttons — one per weather type — that let the user switch
 /// the active weather directly from within the settings window. Disabled when
 /// Live Weather is on. Selecting a type updates the live overlay immediately,
 /// and the tab-specific controls (Melt Rate, Bird settings, etc.) update to match.
@@ -229,7 +167,8 @@ private struct WeatherTypePicker: View {
 
 // MARK: - Appearance tab
 
-/// Particles (count, speed, opacity) and per-weather-type colour controls.
+/// Style (Retro 8-bit, pixel size), particles (count, speed, opacity) and
+/// per-weather-type colour controls.
 private struct AppearanceTab: View {
     @Environment(WeatherSettings.self) private var settings
 
@@ -255,7 +194,7 @@ private struct AppearanceTab: View {
                     HStack {
                         Text("Pixel Size").font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Picker("", selection: $settings.retroPixelSize) {
+                        Picker("Pixel Size", selection: $settings.retroPixelSize) {
                             ForEach(RetroPalette.pixelSizeOptions, id: \.self) { size in
                                 Text(RetroPalette.pixelSizeLabel(size)).tag(size)
                             }
@@ -356,11 +295,12 @@ private struct AppearanceTab: View {
                     Text("Neon Palette")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Picker("", selection: $settings.aiStormPalette) {
+                    Picker("Neon Palette", selection: $settings.aiStormPalette) {
                         ForEach(0..<ColorTheme.aiStormPaletteNames.count, id: \.self) { i in
                             Text(ColorTheme.aiStormPaletteNames[i]).tag(i)
                         }
                     }
+                    .labelsHidden()
                     .pickerStyle(.segmented)
                 }
             case .fog:
@@ -487,13 +427,18 @@ private struct EnvironmentTab: View {
                 }
 
                 if settings.windStrength > 0 {
-                    Picker("Direction", selection: $settings.windDirection) {
-                        Text("\u{2190} Left").tag(WindDirection.left)
-                        Text("Natural").tag(WindDirection.natural)
-                        Text("Right \u{2192}").tag(WindDirection.right)
+                    HStack {
+                        Text("Direction").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Picker("Direction", selection: $settings.windDirection) {
+                            Text("\u{2190} Left").tag(WindDirection.left)
+                            Text("Natural").tag(WindDirection.natural)
+                            Text("Right \u{2192}").tag(WindDirection.right)
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .frame(width: 260)
                     }
-                    .pickerStyle(.segmented)
-                    .font(.caption)
                 }
 
                 SliderRow(label: "Fall Angle", value: "\(Int(settings.windAngle))\u{00B0}") {
@@ -629,7 +574,7 @@ private struct PresetsTab: View {
     private let columns = [GridItem(.adaptive(minimum: 128), spacing: 8)]
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
+        ScrollView {
             VStack(alignment: .leading, spacing: 16) {
 
                 // ── Header ───────────────────────────────────────
@@ -837,6 +782,8 @@ private struct PresetCard: View {
 /// System integration, automation, and performance options.
 /// Covers Launch at Login, Seasonal Weather, Night Dimming, Low Power Mode,
 /// and Adaptive Quality (CPU + battery throttling with live status indicator).
+/// Ends with the version row and About / Onboarding / What's New links, which
+/// live here rather than in a window-wide footer so every tab gets the full height.
 private struct BehaviorTab: View {
     @Environment(WeatherSettings.self) private var settings
     // Deferred to .task to avoid blocking the main thread on tab switch
@@ -907,7 +854,7 @@ private struct BehaviorTab: View {
                 HStack {
                     Text("Max Frame Rate").font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Picker("", selection: $settings.maxFrameRate) {
+                    Picker("Max Frame Rate", selection: $settings.maxFrameRate) {
                         ForEach(WeatherSettings.frameRateOptions, id: \.self) { fps in
                             Text(fps == 0 ? "Display" : "\(fps) fps").tag(fps)
                         }
@@ -993,7 +940,32 @@ private struct BehaviorTab: View {
                 }
             }
 
-            Spacer()
+            Divider()
+
+            // About / help links
+            VStack(spacing: 8) {
+                AboutView()
+                HStack(spacing: 8) {
+                    Button {
+                        AppDelegate.shared?.showSplashScreen(manual: true)
+                    } label: {
+                        Label("About", systemImage: "info.circle").font(.caption)
+                    }
+                    Button {
+                        AppDelegate.shared?.showOnboarding()
+                    } label: {
+                        Label("Onboarding", systemImage: "hand.wave").font(.caption)
+                    }
+                    Button {
+                        AppDelegate.shared?.showWhatsNew()
+                    } label: {
+                        Label("What's New", systemImage: "sparkles").font(.caption)
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            .frame(maxWidth: .infinity)
         }
         .padding(16)
         .task {
@@ -1124,23 +1096,5 @@ private struct SettingsTabHeader: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
         }
-    }
-}
-
-// MARK: - Window accessor
-
-/// Zero-size NSViewRepresentable that captures the hosting NSWindow reference.
-/// Used by SettingsWindowView to programmatically resize the window per tab.
-private struct WindowAccessor: NSViewRepresentable {
-    @Binding var window: NSWindow?
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async { self.window = view.window }
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        DispatchQueue.main.async { self.window = view.window }
     }
 }

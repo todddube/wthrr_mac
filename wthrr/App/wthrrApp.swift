@@ -132,12 +132,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
 
         let p = NSPopover()
-        p.contentSize   = NSSize(width: 360, height: 680)
         p.behavior      = .transient
         p.animates      = true
-        p.contentViewController = NSHostingController(
+        // Let the popover track the SwiftUI content's ideal size so it never
+        // needs to scroll (it grows when the per-display list is expanded).
+        let host = NSHostingController(
             rootView: ContentView().environment(WeatherSettings.shared)
         )
+        host.sizingOptions = [.preferredContentSize]
+        p.contentViewController = host
         popover = p
     }
 
@@ -304,23 +307,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         if let win = settingsWindow, win.isVisible {
             win.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
             return
         }
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
-            styleMask: [.titled, .closable, .miniaturizable],
+            contentRect: NSRect(x: 0, y: 0, width: 520, height: 680),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
         window.isReleasedWhenClosed = false
         window.title = "wthrr Settings"
+        window.contentMinSize = NSSize(width: 520, height: 420)
+        window.contentMaxSize = NSSize(width: 520, height: 1200)
         window.center()
         window.contentView = NSHostingView(
             rootView: SettingsWindowView().environment(WeatherSettings.shared)
         )
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         settingsWindow = window
     }
 
@@ -333,7 +338,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         if let win = previewWindow, win.isVisible {
             win.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
             return
         }
 
@@ -354,7 +359,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .environment(WeatherSettings.shared)
         )
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         previewWindow = window
     }
 
@@ -384,7 +389,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         window.contentView = NSHostingView(rootView: splashView)
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         splashWindow = window
     }
 
@@ -428,7 +433,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         window.contentView = NSHostingView(rootView: onboardingView)
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         splashWindow = window
     }
 
@@ -454,7 +459,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         window.contentView = NSHostingView(rootView: whatsNewView)
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         splashWindow = window
     }
 

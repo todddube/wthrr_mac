@@ -19,7 +19,7 @@ For a Release build installed into `/Applications`, run `./scripts/install.sh` (
 `app-builder` agent in `.claude/agents/`). It runs the unit tests, builds, signs, quits the running
 copy, replaces the bundle and relaunches. `scripts/build-dmg.sh` / `scripts/release.sh` package releases.
 If `xcode-select` points at the Command Line Tools, prefix raw `xcodebuild` calls with
-`DEVELOPER_DIR=/Applications/Xcode-beta.app/Contents/Developer` (the install script does this itself).
+`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (the install script does this itself).
 
 ## Architecture
 
@@ -57,7 +57,7 @@ wthrr/
 Central source of truth for all weather modes. Persists all settings to `UserDefaults` via `didSet`. Passed into SwiftUI views via `.environment(WeatherSettings.shared)`.
 
 ### Menu bar popover — `ContentView`
-Compact 350px popover shown on left-click. Contains only the controls users touch on every visit:
+Compact 350px popover shown on left-click. It never scrolls: `ContentView` is sized to its content and the `NSHostingController` uses `sizingOptions = .preferredContentSize`, so the popover grows when the per-display list expands. Contains only the controls users touch on every visit:
 - Header: weather icon + temperature/label, shuffle/reroll button, Pause button with hover-reveal hotkey badge
 - Live 64px weather preview strip
 - Live Weather toggle (enables Open-Meteo auto-mode)
@@ -68,11 +68,11 @@ Compact 350px popover shown on left-click. Contains only the controls users touc
 - Footer: "Settings" button (opens SettingsWindowView) and "Quit"
 
 ### Settings window — `SettingsWindowView`
-Dedicated 520×530 tabbed settings window (System Preferences style icon toolbar). Four tabs:
-- **Appearance** (scrolls) — Style (Retro 8-bit, pixel size) + Particles (amount, speed, opacity, melt rate, AI density) + per-weather-type colour controls
+Dedicated 520pt-wide tabbed settings window (System Preferences style icon toolbar), 680pt tall by default and resizable in height (min 420). One consistent size for every tab; each tab scrolls inside it when its content is taller. Four tabs:
+- **Appearance** — Style (Retro 8-bit, pixel size) + Particles (amount, speed, opacity, melt rate, AI density) + per-weather-type colour controls
 - **Environment** — Wind (strength, direction, fall angle) + Atmosphere (clouds, accumulation/drift, lightning)
 - **Presets** — Save/load/delete named presets, import/export JSON, built-in preset pills
-- **Behavior** — Launch at Login, Seasonal auto-switch, Night Dimming, Low Power Mode, About/links (Onboarding, What's New)
+- **Behavior** — Launch at Login, Seasonal auto-switch, Night Dimming, Low Power Mode, About/links footer (version, GitHub, About, Onboarding, What's New)
 
 ### Overlay windows — `OverlayWindowController`
 Manages one borderless `NSWindow` per active display. Windows sit just below normal window level, are fully transparent and ignore mouse events. Rebuilds windows on `NSApplication.didChangeScreenParametersNotification`.

@@ -11,7 +11,7 @@ import SwiftUI
 
 /// A 3-step first-launch walkthrough: welcome, pick weather, set intensity.
 /// Shown once on first launch, then never again (gated by UserDefaults key `hasCompletedOnboarding`).
-/// The walkthrough is also accessible from the footer of `ContentView` as a reminder.
+/// The walkthrough can be replayed from Settings → Behavior (Onboarding button).
 struct OnboardingView: View {
     @Environment(WeatherSettings.self) private var settings
     /// Called when the user taps "Get Started" on the final step.

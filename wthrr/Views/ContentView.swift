@@ -33,121 +33,119 @@ struct ContentView: View {
     var body: some View {
         @Bindable var settings = settings
 
-        ScrollView {
-            VStack(spacing: 0) {
+        VStack(spacing: 0) {
 
-                // ── Header ──────────────────────────────────
-                HStack(spacing: 8) {
-                    headerSection
-                    Spacer()
+            // ── Header ──────────────────────────────────
+            HStack(spacing: 8) {
+                headerSection
+                Spacer()
+                Button {
+                    settings.reroll()
+                } label: {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 13))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help(settings.rerollLabel)
+                pauseRow
+            }
+            .padding(.top, 14)
+            .padding(.horizontal, 20)
+
+            Divider().padding(.vertical, 8)
+
+            // ── Live mini preview ────────────────────────
+            ZStack {
+                Color.black.opacity(0.35)
+                WeatherView()
+                    .environment(settings)
+                    .environment(ScreenGeometry())
+                    .id(settings.weatherType)
+                    .transition(.opacity)
+            }
+            .frame(height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.08), lineWidth: 1))
+            .animation(.easeInOut(duration: 0.4), value: settings.weatherType)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 10)
+
+            // ── Always-visible controls ─────────────────
+            VStack(spacing: 12) {
+                liveWeatherSection
+
+                Picker(selection: $settings.weatherType) {
+                    Image(systemName: "sun.max.fill").help("Clear Skies").tag(WeatherType.clear)
+                    Image(systemName: "snowflake").help("Snow").tag(WeatherType.snow)
+                    Image(systemName: "cloud.rain.fill").help("Rain").tag(WeatherType.rain)
+                    Image(systemName: "cloud.bolt.rain.fill").help("Thunderstorm").tag(WeatherType.thunderstorm)
+                    Image(systemName: "cloud.fog.fill").help("Fog").tag(WeatherType.fog)
+                    Image(systemName: "cpu").help("AI Storm").tag(WeatherType.aiStorm)
+                    Image(systemName: "aqi.medium").help("Aurora").tag(WeatherType.aurora)
+                } label: {
+                    EmptyView()
+                }
+                .pickerStyle(.segmented)
+                .disabled(settings.liveWeatherEnabled)
+
+                intensityQuickTaps
+
+                retroToggle
+            }
+            .padding(.horizontal, 20)
+
+            Divider().padding(.vertical, 10)
+
+            // ── Display selection ────────────────────────
+            displaysSection
+                .padding(.horizontal, 20)
+
+            Divider().padding(.vertical, 10)
+
+            // ── Footer ──────────────────────────────────
+            // VStack with two rows: (1) an HStack of Settings + Quit buttons,
+            // and (2) a full-width tappable AboutView that opens the splash screen.
+            VStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button {
-                        settings.reroll()
+                        AppDelegate.shared?.showSettingsWindow()
                     } label: {
-                        Image(systemName: "shuffle")
-                            .font(.system(size: 13))
+                        Label("Settings", systemImage: "gearshape")
+                            .font(.caption.weight(.medium))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                    .help(settings.rerollLabel)
-                    pauseRow
-                }
-                .padding(.top, 14)
-                .padding(.horizontal, 20)
+                    .keyboardShortcut(",")
 
-                Divider().padding(.vertical, 8)
-
-                // ── Live mini preview ────────────────────────
-                ZStack {
-                    Color.black.opacity(0.35)
-                    WeatherView()
-                        .environment(settings)
-                        .environment(ScreenGeometry())
-                        .id(settings.weatherType)
-                        .transition(.opacity)
-                }
-                .frame(height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.08), lineWidth: 1))
-                .animation(.easeInOut(duration: 0.4), value: settings.weatherType)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 10)
-
-                // ── Always-visible controls ─────────────────
-                VStack(spacing: 12) {
-                    liveWeatherSection
-
-                    Picker(selection: $settings.weatherType) {
-                        Image(systemName: "sun.max.fill").help("Clear Skies").tag(WeatherType.clear)
-                        Image(systemName: "snowflake").help("Snow").tag(WeatherType.snow)
-                        Image(systemName: "cloud.rain.fill").help("Rain").tag(WeatherType.rain)
-                        Image(systemName: "cloud.bolt.rain.fill").help("Thunderstorm").tag(WeatherType.thunderstorm)
-                        Image(systemName: "cloud.fog.fill").help("Fog").tag(WeatherType.fog)
-                        Image(systemName: "cpu").help("AI Storm").tag(WeatherType.aiStorm)
-                        Image(systemName: "aqi.medium").help("Aurora").tag(WeatherType.aurora)
-                    } label: {
-                        EmptyView()
-                    }
-                    .pickerStyle(.segmented)
-                    .disabled(settings.liveWeatherEnabled)
-
-                    intensityQuickTaps
-
-                    retroToggle
-                }
-                .padding(.horizontal, 20)
-
-                Divider().padding(.vertical, 10)
-
-                // ── Display selection ────────────────────────
-                displaysSection
-                    .padding(.horizontal, 20)
-
-                Divider().padding(.vertical, 10)
-
-                // ── Footer ──────────────────────────────────
-                // VStack with two rows: (1) an HStack of Settings + Quit buttons,
-                // and (2) a full-width tappable AboutView that opens the splash screen.
-                VStack(spacing: 8) {
-                    HStack(spacing: 12) {
-                        Button {
-                            AppDelegate.shared?.showSettingsWindow()
-                        } label: {
-                            Label("Settings", systemImage: "gearshape")
-                                .font(.caption.weight(.medium))
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .keyboardShortcut(",")
-
-                        Spacer()
-
-                        Button {
-                            NSApplication.shared.terminate(nil)
-                        } label: {
-                            Label("Quit wthrr", systemImage: "power")
-                                .font(.caption.weight(.medium))
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .keyboardShortcut("q")
-                    }
+                    Spacer()
 
                     Button {
-                        AppDelegate.shared?.showSplashScreen(manual: true)
+                        NSApplication.shared.terminate(nil)
                     } label: {
-                        AboutView()
-                            .frame(maxWidth: .infinity)
+                        Label("Quit wthrr", systemImage: "power")
+                            .font(.caption.weight(.medium))
                     }
-                    .buttonStyle(.plain)
-                    .help("About wthrr")
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .keyboardShortcut("q")
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 14)
 
-            } // VStack
-        } // ScrollView
+                Button {
+                    AppDelegate.shared?.showSplashScreen(manual: true)
+                } label: {
+                    AboutView()
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .help("About wthrr")
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 14)
+
+        } // VStack
         .frame(width: 350)
-        .frame(maxHeight: 400)
+        .fixedSize(horizontal: false, vertical: true)
         .background(.regularMaterial)
         .onAppear {
             if settings.liveWeatherEnabled && !liveWeather.isRunning {
@@ -315,11 +313,13 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Picker("", selection: $settings.displayMode) {
+            Picker("Displays", selection: $settings.displayMode) {
                 Text("All Displays").tag(DisplayMode.all)
                 Text("Choose\u{2026}").tag(DisplayMode.selected)
             }
+            .labelsHidden()
             .pickerStyle(.segmented)
+            .frame(maxWidth: .infinity)
             .onChange(of: settings.displayMode) { _, _ in
                 AppDelegate.shared?.overlayWindowController?.applySettings()
             }
@@ -350,6 +350,7 @@ struct ContentView: View {
                 .padding(.leading, 4)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .onReceive(NotificationCenter.default.publisher(
             for: NSApplication.didChangeScreenParametersNotification)
         ) { _ in
@@ -607,9 +608,9 @@ struct FlowLayout: Layout {
 
 // MARK: - About view
 
-/// Compact footer showing app version and a GitHub link.
-/// Wrapped in a `.plain` Button inside `ContentView` so tapping anywhere
-/// on this row opens the splash/About screen via `showSplashScreen(manual:)`.
+/// Compact version + GitHub link row, shown in the popover footer and at the
+/// bottom of Settings → Behavior. In `ContentView` it is wrapped in a `.plain`
+/// Button so tapping anywhere on the row opens the splash/About screen.
 struct AboutView: View {
     private let repoURL = URL(string: "https://github.com/todddube/wthrr_mac")!
 
