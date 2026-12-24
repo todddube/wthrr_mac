@@ -143,8 +143,24 @@ WeatherSettings.shared
 
 ## Versioning
 
-Version and build number live in Xcode build settings:
-- `MARKETING_VERSION` → user-visible version (e.g. `1.0.0`)
-- `CURRENT_PROJECT_VERSION` → monotonically increasing build number
+**Current: v1.2, build 2** (update this line whenever you bump).
 
-Edit via: **Project Navigator → wthrr target → General tab** (or Build Settings). `ContentView` reads both at runtime from `Bundle.main`.
+Version and build number live in Xcode build settings (`project.pbxproj`), identical on every target:
+- `MARKETING_VERSION` → user-visible version (e.g. `1.2`). Edited by hand for releases (see `RELEASE.md`).
+- `CURRENT_PROJECT_VERSION` → build number: a plain counter (`1`, `2`, `3`, …), +1 per bump, no date.
+  Counting restarted at 1 on 2026-12-24 (earlier builds used date-style numbers like `101626`). Never hand-edit it.
+
+Tooling:
+- `./scripts/bump-build.sh` adds 1 to the build number on all targets and prints it (`--show` prints it, `--set N` forces one).
+- `./scripts/install.sh --bump` bumps, then tests/builds/installs. Plain `install.sh` reuses the current number.
+- Every install appends `timestamp  version (build)  git-rev[+dirty]` to `build/logs/installs.log`, so you can tell
+  which commit the app in `/Applications` came from.
+- `ContentView`/`AboutView` read both values from `Bundle.main` at runtime, so the popover and Settings →
+  Behavior show the installed build.
+
+Rules for Claude sessions:
+- Bump the build (`bump-build.sh`) whenever you install a build that contains user-visible changes, and commit
+  the `project.pbxproj` change together with the code it describes.
+- Keep the **Current** line above, `.claude/swift-standards.md` (`MARKETING_VERSION`), and the screenshots in
+  `images/` (which show the build string) in step with the project settings.
+- Don't change `MARKETING_VERSION` outside a release; follow `RELEASE.md`.

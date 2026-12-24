@@ -15,7 +15,8 @@
 2. Go to **Project Navigator → wthrr target → General tab**
 3. Update:
    - **Version** (`MARKETING_VERSION`) — user-visible, e.g. `1.1`
-   - **Build** (`CURRENT_PROJECT_VERSION`) — monotonically increasing integer
+   - **Build** (`CURRENT_PROJECT_VERSION`) — run `./scripts/bump-build.sh`; it adds 1
+     (a plain counter: 1, 2, 3, …) on every target
 4. Commit the version bump before tagging
 
 ---

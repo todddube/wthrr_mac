@@ -5,6 +5,7 @@
 #   ./scripts/install.sh               # test + build + sign + install + relaunch
 #   ./scripts/install.sh --skip-tests  # skip the unit tests
 #   ./scripts/install.sh --no-launch   # install but don't relaunch
+#   ./scripts/install.sh --bump        # bump the build number first (scripts/bump-build.sh)
 #   ./scripts/install.sh --dest DIR    # install somewhere other than /Applications
 #
 # The running copy of wthrr is quit before the old bundle is replaced, then the
@@ -26,11 +27,13 @@ LOG_DIR="$PROJECT_ROOT/build/logs"
 DEST="/Applications"
 RUN_TESTS=true
 LAUNCH=true
+BUMP=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --skip-tests) RUN_TESTS=false ;;
         --no-launch)  LAUNCH=false ;;
+        --bump)       BUMP=true ;;
         --dest)       DEST="${2:?--dest needs a directory}"; shift ;;
         *) echo "Unknown flag: $1"; exit 1 ;;
     esac
@@ -56,6 +59,9 @@ if ! xcodebuild -version &>/dev/null; then
 fi
 success "$(xcodebuild -version | head -1)"
 mkdir -p "$LOG_DIR"
+if $BUMP; then
+    info "Build number → $("$PROJECT_ROOT/scripts/bump-build.sh")"
+fi
 
 # ── Tests ─────────────────────────────────────────────────────────────────────
 if $RUN_TESTS; then
@@ -148,4 +154,7 @@ if $LAUNCH; then
 fi
 
 echo
-echo "Done — wthrr $VERSION (build $BUILD_NUM) installed at $TARGET"
+GIT_REV=$(git -C "$PROJECT_ROOT" rev-parse --short HEAD 2>/dev/null || echo "?")
+[[ -n "$(git -C "$PROJECT_ROOT" status --porcelain 2>/dev/null)" ]] && GIT_REV="$GIT_REV+dirty"
+echo "$(date '+%F %T')  wthrr $VERSION (build $BUILD_NUM)  $GIT_REV" >> "$LOG_DIR/installs.log"
+echo "Done — wthrr $VERSION (build $BUILD_NUM, $GIT_REV) installed at $TARGET"

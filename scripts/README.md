@@ -14,6 +14,7 @@ Runs the unit tests, builds Release, signs (Developer ID if present, otherwise a
 ./scripts/install.sh               # full run
 ./scripts/install.sh --skip-tests  # skip unit tests
 ./scripts/install.sh --no-launch   # install without relaunching
+./scripts/install.sh --bump        # bump the build number first
 ./scripts/install.sh --dest ~/Applications
 ```
 
@@ -22,6 +23,15 @@ Logs land in `build/logs/` (`test.log`, `build.log`, `sign.log`). Exit codes: `0
 The Claude Code **app-builder** agent (`.claude/agents/app-builder.md`) wraps this script and reports failures as `file:line — message`.
 
 ---
+
+### `bump-build.sh` — Increment the build number
+
+```bash
+./scripts/bump-build.sh          # add 1 to the build number and print it
+./scripts/bump-build.sh --show   # print the current one
+```
+
+The build number is a plain counter (1, 2, 3, …), +1 per bump, identical across all targets. `install.sh` appends every install (version, build, git revision, `+dirty` if uncommitted) to `build/logs/installs.log`.
 
 ### `build-dmg.sh` — Build the app and package a DMG installer
 
